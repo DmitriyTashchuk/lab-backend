@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/door-sensors
+method: PATCH
+body:
+  type: json
+  content: "{\r\n\"value\": 30\r\n}"
+order: 8000

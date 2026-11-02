@@ -1,0 +1,5 @@
+$kind: http-request
+name: del_temp
+url: http://localhost:3000/temp-sensors
+method: DELETE
+order: 4653

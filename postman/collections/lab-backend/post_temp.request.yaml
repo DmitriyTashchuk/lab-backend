@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:3000/temp-sensors
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \ \"sensorName\": \"Temp\",\r
+
+    \ \"value\": 25,\r
+
+    \ \"unit\": \"C\"\r
+
+    } "
+order: 2000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:3000/door-sensors
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \ \"sensorName\": \"Door\",\r
+
+    \ \"value\": 0\r
+
+    } "
+order: 7000
