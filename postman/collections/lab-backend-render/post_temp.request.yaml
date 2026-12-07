@@ -1,0 +1,15 @@
+$kind: http-request
+url: https://lab-backend-a7pj.onrender.com/temp-sensors
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \ \"sensorName\": \"Temp\",\r
+
+    \ \"value\": 25,\r
+
+    \ \"unit\": \"C\"\r
+
+    } "
+order: 2000

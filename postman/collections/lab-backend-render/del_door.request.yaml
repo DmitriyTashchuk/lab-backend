@@ -1,0 +1,4 @@
+$kind: http-request
+url: https://lab-backend-a7pj.onrender.com/door-sensors
+method: DELETE
+order: 9000

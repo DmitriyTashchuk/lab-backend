@@ -1,41 +1,43 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { DoorSensor } from './entities/door-sensor.entity.js';
 import { CreateDoorSensorDto } from './dto/create-door-sensor.dto.js';
 import { UpdateDoorSensorDto } from './dto/update-door-sensor.dto.js';
-import { v4 as uuidv4 } from 'uuid';
+
 @Injectable()
 export class DoorSensorsService {
-  private sensors: DoorSensor[] = [];
-  create(createSensorDto: CreateDoorSensorDto):
-    DoorSensor {
-    const sensor: DoorSensor = {
-      ...createSensorDto,
-      id: uuidv4(),
-      timestamp: new Date(),
-    };
-    this.sensors.push(sensor);
+  constructor(
+    @InjectRepository(DoorSensor)
+    private readonly doorSensorRepository: Repository<DoorSensor>,
+  ) { }
+
+  async create(createDto: CreateDoorSensorDto) {
+    const record = this.doorSensorRepository.create(createDto);
+    return await this.doorSensorRepository.save(record);
+  }
+
+  async findAll() {
+    return await this.doorSensorRepository.find({
+      order: { createdAt: 'DESC' },
+      take: 50,
+    });
+  }
+
+  async findOne(id: string) {
+    const sensor = await this.doorSensorRepository.findOneBy({ id });
+    if (!sensor) throw new NotFoundException(`sensor with id ${id} not found`);
     return sensor;
   }
-  findAll() {
-    return this.sensors;
+
+  async update(id: string, updateDto: UpdateDoorSensorDto) {
+    const sensor = await this.findOne(id);
+    Object.assign(sensor, updateDto);
+    return await this.doorSensorRepository.save(sensor);
   }
-  findOne(id: string) {
-    const sensor = this.sensors.find((s) => s.id === id);
-    if (!sensor) throw new NotFoundException(`sensor with id
-${id} not found`);
-    return sensor;
+
+  async remove(id: string): Promise<void> {
+    const sensor = await this.findOne(id);
+    await this.doorSensorRepository.remove(sensor);
   }
-  update(
-    id: string,
-    updateSensorDto: UpdateDoorSensorDto,
-  ): DoorSensor {
-    const sensor = this.findOne(id);
-    Object.assign(sensor, updateSensorDto);
-    return sensor;
-  }
-  remove(id: string): void {
-    const sensor = this.findOne(id);
-    this.sensors = this.sensors.filter((s) => s.id !==
-      sensor.id);
-  }
-} 
+}

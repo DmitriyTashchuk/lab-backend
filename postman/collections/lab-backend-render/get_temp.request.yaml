@@ -1,0 +1,4 @@
+$kind: http-request
+url: https://lab-backend-a7pj.onrender.com/temp-sensors
+method: GET
+order: 1000
