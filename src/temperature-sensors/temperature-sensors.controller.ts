@@ -7,14 +7,21 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  Sse,
+  MessageEvent,
 } from '@nestjs/common';
+import { Observable, map } from 'rxjs';
 import { TemperatureSensorsService } from './temperature-sensors.service.js';
 import { CreateTemperatureSensorDto } from './dto/create-temperature-sensor.dto.js';
 import { UpdateTemperatureSensorDto } from './dto/update-temperature-sensor.dto.js';
+import { TemperatureAlertsService } from './temperature-alerts.service.js';
 
 @Controller('temp-sensors')
 export class TemperatureSensorsController {
-  constructor(private readonly sensorsService: TemperatureSensorsService) { }
+  constructor(
+    private readonly sensorsService: TemperatureSensorsService,
+    private readonly alertsService: TemperatureAlertsService,
+  ) { }
 
   @Post()
   create(@Body() createSensorDto: CreateTemperatureSensorDto) {
@@ -24,6 +31,13 @@ export class TemperatureSensorsController {
   @Get()
   findAll() {
     return this.sensorsService.findAll();
+  }
+
+  @Sse('alerts')
+  alerts(): Observable<MessageEvent> {
+    return this.alertsService
+      .getAlertStream()
+      .pipe(map((alert) => ({ data: alert })));
   }
 
   @Get(':id')

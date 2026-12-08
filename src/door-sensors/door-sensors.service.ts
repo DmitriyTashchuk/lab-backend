@@ -4,17 +4,32 @@ import { Repository } from 'typeorm';
 import { DoorSensor } from './entities/door-sensor.entity.js';
 import { CreateDoorSensorDto } from './dto/create-door-sensor.dto.js';
 import { UpdateDoorSensorDto } from './dto/update-door-sensor.dto.js';
+import { DoorAlertsService } from './door-alerts.service.js';
 
 @Injectable()
 export class DoorSensorsService {
+  private readonly DOOR_OPEN = 1;
+
   constructor(
     @InjectRepository(DoorSensor)
     private readonly doorSensorRepository: Repository<DoorSensor>,
+    private readonly alertsService: DoorAlertsService,
   ) { }
 
   async create(createDto: CreateDoorSensorDto) {
     const record = this.doorSensorRepository.create(createDto);
-    return await this.doorSensorRepository.save(record);
+    const saved = await this.doorSensorRepository.save(record);
+
+    if (saved.value === this.DOOR_OPEN) {
+      this.alertsService.emitAlert({
+        message: 'Door is open!',
+        sensorName: saved.sensorName,
+        timestamp: saved.timestamp,
+        severity: 'warning',
+      });
+    }
+
+    return saved;
   }
 
   async findAll() {

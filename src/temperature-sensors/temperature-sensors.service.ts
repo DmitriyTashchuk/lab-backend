@@ -4,17 +4,33 @@ import { Repository } from 'typeorm';
 import { TemperatureSensor } from './entities/temperature-sensor.entity.js';
 import { CreateTemperatureSensorDto } from './dto/create-temperature-sensor.dto.js';
 import { UpdateTemperatureSensorDto } from './dto/update-temperature-sensor.dto.js';
+import { TemperatureAlertsService } from './temperature-alerts.service.js';
 
 @Injectable()
 export class TemperatureSensorsService {
+  private readonly CRITICAL_TEMP = -10;
+
   constructor(
     @InjectRepository(TemperatureSensor)
     private readonly temperatureSensorRepository: Repository<TemperatureSensor>,
+    private readonly alertsService: TemperatureAlertsService,
   ) { }
 
   async create(createDto: CreateTemperatureSensorDto) {
     const record = this.temperatureSensorRepository.create(createDto);
-    return await this.temperatureSensorRepository.save(record);
+    const saved = await this.temperatureSensorRepository.save(record);
+
+    if (saved.value <= this.CRITICAL_TEMP) {
+      this.alertsService.emitAlert({
+        message: `Critical temperature! Value ${saved.value} ${saved.unit ?? ''}`.trim(),
+        temperature: saved.value,
+        sensorName: saved.sensorName,
+        timestamp: saved.timestamp,
+        severity: 'critical',
+      });
+    }
+
+    return saved;
   }
 
   async findAll() {
